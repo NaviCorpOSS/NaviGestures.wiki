@@ -7,6 +7,7 @@ This page explains how to use NaviGestures and how each setting works.
 1. Hold the configured trigger mouse button (default: right button).
 2. Move the mouse to draw a direction pattern.
 3. Release the trigger button to run the matching action.
+4. For OSes that support a right-click context menu, use a right double-click to show it.
 
 Direction tokens used by gesture mappings:
 
