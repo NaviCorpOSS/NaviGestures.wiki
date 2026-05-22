@@ -5,46 +5,53 @@ This page explains how to use NaviGestures and how each setting works.
 ## Basic usage
 
 1. Hold the configured trigger mouse button (default: right button).
-2. Move the mouse to draw a direction pattern.
+2. Move the mouse to draw a gesture shape.
 3. Release the trigger button to run the matching action.
-4. For OSes that support a right-click context menu, use a right double-click to show it.
+4. When using the right mouse button without a modifier, **double-click without moving** to open the normal right-click context menu.
 
-Direction tokens used by gesture mappings:
+While drawing, a hint pill near the pointer shows the best matching action. If several actions still match, it may show `Multiple Matches`.
 
-- `U` up
-- `D` down
-- `L` left
-- `R` right
-- `UL`, `UR`, `DL`, `DR` diagonals
+## Configuring gestures
 
-Examples:
+Open the extension options page. Each action has a gesture preview diagram.
 
-- `D U`
-- `UR`
-- `D,R`
+- **Click a preview** to teach a custom shape by drawing on the canvas.
+- **Use default** in the teach dialog to restore that action’s built-in gesture.
+- Settings save automatically and apply to open tabs.
 
 ## Middle-rock usage
 
 NaviGestures supports middle-rock actions for left and right.
 
-- Middle + left rock -> `Middle-rock left action`
-- Middle + right rock -> `Middle-rock right action`
+- Middle + left click → **Middle-rock left action**
+- Middle + right click → **Middle-rock right action**
 
 On some hardware/Wayland setups, middle-rock is emitted as horizontal wheel tilt events instead of mouse button presses. NaviGestures supports this and maps tilt left/right to the same middle-rock actions.
 
-## Default gesture mappings
+## L/R-rock usage
 
-- Reload page: `D U`
-- Close tab: `D R`
-- Go forward: `R`
-- Go back: `L`
-- Open new tab: `UR`
-- All other actions: unassigned by default
+NaviGestures also supports left/right rocker actions:
+
+- Hold **right**, then press **left** → **L/R-rock left click (while holding right)**
+- Hold **left**, then press **right** → **L/R-rock right click (while holding left)**
+
+## Default gestures
+
+These actions ship with a built-in gesture already assigned:
+
+- Reload page
+- Close tab
+- Go forward
+- Go back
+- Open new tab
+
+All other actions are unassigned until you teach a gesture for them.
 
 ## Available actions
 
 - Reload page
 - Close tab
+- Reopen closed tab
 - Go forward
 - Go back
 - Open new tab
@@ -57,35 +64,49 @@ On some hardware/Wayland setups, middle-rock is emitted as horizontal wheel tilt
 - Minimize window
 - Toggle fullscreen
 
+Rocker dropdowns also include:
+
+- Do nothing
+
 ## Settings reference
 
-### Gesture mappings
+### Gesture previews / taught shapes
 
-Each action has a text field where you define the gesture path using direction tokens.
+Each action can use either:
 
-- Invalid tokens are ignored.
-- If no valid tokens remain, NaviGestures falls back to that action's default gesture.
+- a **taught custom shape**, or
+- the **built-in default gesture**
+
+If you teach a custom shape, it replaces the default until you choose **Use default** again.
 
 ### Movement threshold (px)
 
-Minimum distance for a segment to be counted as a direction.
+Minimum distance the pointer must move before a gesture segment is counted.
 
 - Range: `8` to `80`
-- Default: `18`
+- Default: `35`
+
+### Gesture pipe width (%)
+
+How wide the invisible matching “pipe” is around each gesture path. Higher values are more forgiving; lower values are stricter.
+
+- Range: `20` to `200`
+- Default: `150`
 
 ### Inaccuracy tolerance (deg)
 
-Allowed angular deviation when matching observed direction vs expected direction.
+How much angular wobble is allowed while matching a gesture.
 
 - Range: `10` to `85`
 - Default: `50`
 
-### Trail color
+### Trail color / opacity
 
-Color of the on-screen gesture trail.
+Color and opacity of the on-screen gesture trail.
 
-- Accepts short and full hex forms (`#abc` and `#aabbcc`)
-- Default: `#24a1ff`
+- Color accepts short and full hex forms (`#abc` and `#aabbcc`)
+- Default color: `#24a1ff`
+- Default opacity: `100%`
 
 ### Trail width (px)
 
@@ -93,6 +114,36 @@ Stroke width for the gesture trail.
 
 - Range: `1` to `16`
 - Default: `3`
+
+### Trail border / opacity / width
+
+Optional outline around the gesture trail.
+
+- Default border color: `#0b3d66`
+- Default border opacity: `100%`
+- Default border width: `1`
+- Set border width to `0` to disable the outline
+
+### Hint background / opacity
+
+Background color and opacity for the on-page action hint pill shown while drawing.
+
+- Default color: `#080a12`
+- Default opacity: `90%`
+
+### Hint border / opacity
+
+Border color and opacity for the hint pill when no single action is confidently matched.
+
+- Default color: `#c8e6ff`
+- Default opacity: `38%`
+
+### Hint border (matched) / opacity
+
+Border color and opacity for the hint pill when one action is clearly matched.
+
+- Default color: `#5ce07c`
+- Default opacity: `80%`
 
 ### Trigger mouse button
 
@@ -105,8 +156,10 @@ Mouse button used to start tracking gestures.
 
 Optional modifier that must be held while starting the gesture.
 
-- Options: unset, alt/meta, shift, ctrl
+- Options: unset, alt, meta, ctrl
 - Default: unset
+
+When a modifier is required, right-click context menu behavior is handled differently so gestures do not accidentally open the menu.
 
 ### Middle-rock left/right action
 
@@ -114,6 +167,19 @@ Actions fired by middle-rock left and right input (including wheel-tilt fallback
 
 - Default left: Go back
 - Default right: Go forward
+
+### L/R-rock left/right action
+
+Actions fired by left/right rocker input.
+
+- Default left: Go back
+- Default right: Go forward
+
+### Training mode (show gesture pipes)
+
+Shows the invisible matching pipes for configured gestures while you draw. Useful for tuning gesture width and learning how recognition works.
+
+- Default: disabled
 
 ### Show debug log window
 
@@ -123,6 +189,11 @@ Shows an on-page debug panel with gesture traces, matching decisions, and action
 
 ## Notes and behavior details
 
-- If a gesture path can no longer match any configured action, the trail turns red and the gesture is rejected on release.
+- Gesture recognition uses pipe-based path matching around each taught or default shape.
+- If your stroke no longer matches any configured action, the gesture is rejected and no action runs.
+- If several actions still match closely, the gesture may be rejected on release to avoid firing the wrong action.
 - Right-click context menu is suppressed during recognized gesture interaction to avoid accidental menu popups.
+- With the right button as trigger and no modifier, a stationary double right-click opens the normal context menu.
+- Gestures work across iframes on the same page when possible.
 - Some actions may be unavailable on restricted pages or when browser APIs block the operation.
+- **Reopen closed tab** uses the browser sessions API and restores the most recently closed tab.
